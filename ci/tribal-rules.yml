@@ -1082,3 +1082,6 @@ rules:
       and compile the patched sources for every other release target, and all
       of them set up the runner through .github/actions/build-host. Linking
       and packaging the cross-compiled targets is all a release does first.
+
+# Local fork experiment: browser/tests/profile-canvas/README.md records an
+# opt-in profileCanvas:seed deviation. Default upstream behavior is unchanged.

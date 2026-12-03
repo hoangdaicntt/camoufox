@@ -1,0 +1,38 @@
+--- a/dom/canvas/CanvasRenderingContext2D.cpp
++++ b/dom/canvas/CanvasRenderingContext2D.cpp
+@@ -9,6 +9,8 @@
+ 
+ #include "CanvasImageCache.h"
+ #include "CanvasUtils.h"
++#include "MaskConfig.hpp"
++#include "ProfileCanvas.h"
+ #include "GeckoBindings.h"
+ #include "ImageEncoder.h"
+ #include "ImageRegion.h"
+@@ -2313,6 +2315,12 @@
+     }
+   }
+ 
++  if (ret) {
++    if (auto seed = MaskConfig::GetUint32("profileCanvas:seed")) {
++      camoufox::ApplyProfileCanvas(ret.get(), out_imageSize->width,
++                                   out_imageSize->height, seed.value(), true);
++    }
++  }
+   return ret;
+ }
+ 
+@@ -6863,6 +6871,13 @@
+     }
+   } while (false);
+ 
++  if (auto seed = MaskConfig::GetUint32("profileCanvas:seed")) {
++    JS::AutoCheckCannotGC nogc;
++    bool isShared;
++    uint8_t* pixels = JS_GetUint8ClampedArrayData(darray, &isShared, nogc);
++    camoufox::ApplyProfileCanvas(pixels, aWidth, aHeight, seed.value(), false,
++                                 aX, aY);
++  }
+   readback->Unmap();
+   *aRetval = darray;
+   return NS_OK;
